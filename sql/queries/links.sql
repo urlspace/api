@@ -11,7 +11,11 @@ FROM links l
     LEFT JOIN collections c ON l.collection_id = c.id
 WHERE l.user_id = sqlc.arg('user_id')
   AND (sqlc.narg('collection_id')::uuid IS NULL OR l.collection_id = sqlc.narg('collection_id'))
-  AND (sqlc.arg('query')::text = '' OR l.title ILIKE '%' || sqlc.arg('query') || '%')
+  AND (
+      sqlc.arg('query')::text = ''
+      OR l.title ILIKE '%' || sqlc.arg('query') || '%'
+      OR regexp_replace(l.url, '^https?://', '', 'i') ILIKE '%' || sqlc.arg('query') || '%'
+  )
   AND (cardinality(sqlc.arg('tag_ids')::uuid[]) = 0 OR l.id IN (
       SELECT link_id FROM link_tags
       WHERE tag_id = ANY(sqlc.arg('tag_ids'))
@@ -27,7 +31,11 @@ LIMIT sqlc.arg('limit') OFFSET sqlc.arg('offset');
 SELECT COUNT(*) FROM links l
 WHERE l.user_id = sqlc.arg('user_id')
   AND (sqlc.narg('collection_id')::uuid IS NULL OR l.collection_id = sqlc.narg('collection_id'))
-  AND (sqlc.arg('query')::text = '' OR l.title ILIKE '%' || sqlc.arg('query') || '%')
+  AND (
+      sqlc.arg('query')::text = ''
+      OR l.title ILIKE '%' || sqlc.arg('query') || '%'
+      OR regexp_replace(l.url, '^https?://', '', 'i') ILIKE '%' || sqlc.arg('query') || '%'
+  )
   AND (cardinality(sqlc.arg('tag_ids')::uuid[]) = 0 OR l.id IN (
       SELECT link_id FROM link_tags
       WHERE tag_id = ANY(sqlc.arg('tag_ids'))

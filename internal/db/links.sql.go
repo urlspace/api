@@ -16,7 +16,11 @@ const countLinks = `-- name: CountLinks :one
 SELECT COUNT(*) FROM links l
 WHERE l.user_id = $1
   AND ($2::uuid IS NULL OR l.collection_id = $2)
-  AND ($3::text = '' OR l.title ILIKE '%' || $3 || '%')
+  AND (
+      $3::text = ''
+      OR l.title ILIKE '%' || $3 || '%'
+      OR regexp_replace(l.url, '^https?://', '', 'i') ILIKE '%' || $3 || '%'
+  )
   AND (cardinality($4::uuid[]) = 0 OR l.id IN (
       SELECT link_id FROM link_tags
       WHERE tag_id = ANY($4)
@@ -240,7 +244,11 @@ FROM links l
     LEFT JOIN collections c ON l.collection_id = c.id
 WHERE l.user_id = $1
   AND ($2::uuid IS NULL OR l.collection_id = $2)
-  AND ($3::text = '' OR l.title ILIKE '%' || $3 || '%')
+  AND (
+      $3::text = ''
+      OR l.title ILIKE '%' || $3 || '%'
+      OR regexp_replace(l.url, '^https?://', '', 'i') ILIKE '%' || $3 || '%'
+  )
   AND (cardinality($4::uuid[]) = 0 OR l.id IN (
       SELECT link_id FROM link_tags
       WHERE tag_id = ANY($4)

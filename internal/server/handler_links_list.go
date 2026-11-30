@@ -11,7 +11,7 @@ import (
 )
 
 const (
-	linksListDefaultPageSize = 250
+	linksListDefaultPageSize = 100
 	linksListMaxPageSize     = 500
 	// linksListMaxQueryLength matches the max title length. A query longer
 	// than any title that could exist cannot match anything, so it's malformed

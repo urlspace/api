@@ -76,4 +76,4 @@ tunnel-info:
 
 
 # Default target (what runs when you just type 'make')
-.PHONY: build run dev clean test test-coverage install-tools gen docker-up docker-down docker-down-v tunnel-start tunnel-stop tunnel-info migration-create migration-up migration-down
+.PHONY: build run dev clean test test-coverage install-tools gen docker-up docker-down docker-down-v tunnel-start tunnel-stop tunnel-info migrate-create migrate-up migrate-down

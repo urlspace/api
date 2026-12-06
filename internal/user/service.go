@@ -356,7 +356,7 @@ func (s *Service) Signup(ctx context.Context, username, email, password string) 
 	if err != nil {
 		return err
 	}
-	emailLocalPart := strings.SplitN(email, "@", 2)[0]
+	emailLocalPart, _, _ := strings.Cut(email, "@")
 	password, err = validatePassword(password, username, emailLocalPart)
 	if err != nil {
 		return err
@@ -756,7 +756,7 @@ func (s *Service) ResetPasswordConfirm(ctx context.Context, token, newPassword s
 		return ErrTokenExpired
 	}
 
-	emailLocalPart := strings.SplitN(u.Email, "@", 2)[0]
+	emailLocalPart, _, _ := strings.Cut(u.Email, "@")
 	newPassword, err = validatePassword(newPassword, u.Username, u.DisplayName, emailLocalPart)
 	if err != nil {
 		return err
@@ -875,7 +875,7 @@ func (s *Service) AdminCreate(ctx context.Context, username, email, password str
 	if err != nil {
 		return User{}, err
 	}
-	emailLocalPart := strings.SplitN(email, "@", 2)[0]
+	emailLocalPart, _, _ := strings.Cut(email, "@")
 	password, err = validatePassword(password, username, emailLocalPart)
 	if err != nil {
 		return User{}, err
@@ -997,7 +997,7 @@ func (s *Service) UpdatePassword(ctx context.Context, userID uuid.UUID, currentP
 		return ErrInvalidCredentials
 	}
 
-	emailLocalPart := strings.SplitN(u.Email, "@", 2)[0]
+	emailLocalPart, _, _ := strings.Cut(u.Email, "@")
 	newPassword, err = validatePassword(newPassword, u.Username, u.DisplayName, emailLocalPart)
 	if err != nil {
 		return err

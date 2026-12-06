@@ -114,18 +114,16 @@ func (r *CollectionRepository) List(ctx context.Context, userID uuid.UUID) ([]co
 	collections := make([]collection.CollectionWithLinkCount, len(rows))
 	for i, row := range rows {
 		collections[i] = collection.CollectionWithLinkCount{
-			Collection: collection.Collection{
-				ID:          row.ID,
-				UserID:      row.UserID,
-				Name:        row.Name,
-				Slug:        row.Slug,
-				Description: row.Description,
-				Public:      row.Public,
-				Password:    row.Password,
-				CreatedAt:   row.CreatedAt,
-				UpdatedAt:   row.UpdatedAt,
-			},
-			LinkCount: int(row.LinkCount),
+			ID:          row.ID,
+			UserID:      row.UserID,
+			Name:        row.Name,
+			Slug:        row.Slug,
+			Description: row.Description,
+			Public:      row.Public,
+			Password:    row.Password,
+			CreatedAt:   row.CreatedAt,
+			UpdatedAt:   row.UpdatedAt,
+			LinkCount:   int(row.LinkCount),
 		}
 	}
 	return collections, nil

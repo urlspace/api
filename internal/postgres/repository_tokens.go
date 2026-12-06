@@ -73,16 +73,14 @@ func (r *TokenRepository) GetByHash(ctx context.Context, hash string) (user.Auth
 		return user.AuthToken{}, translateTokenError(err)
 	}
 	return user.AuthToken{
-		Token: user.Token{
-			ID:          row.ID,
-			UserID:      row.UserID,
-			Description: row.Description,
-			TokenHash:   row.TokenHash,
-			TokenSuffix: row.TokenSuffix,
-			LastUsedAt:  row.LastUsedAt,
-			CreatedAt:   row.CreatedAt,
-			UpdatedAt:   row.UpdatedAt,
-		},
+		ID:          row.ID,
+		UserID:      row.UserID,
+		Description: row.Description,
+		TokenHash:   row.TokenHash,
+		TokenSuffix: row.TokenSuffix,
+		LastUsedAt:  row.LastUsedAt,
+		CreatedAt:   row.CreatedAt,
+		UpdatedAt:   row.UpdatedAt,
 		IsUnlimited: row.IsUnlimited,
 		IsAdmin:     row.IsAdmin,
 		IsBlocked:   row.IsBlocked,

@@ -57,13 +57,11 @@ func (r *TagRepository) List(ctx context.Context, userID uuid.UUID) ([]tag.TagWi
 	tags := make([]tag.TagWithLinkCount, len(rows))
 	for i, row := range rows {
 		tags[i] = tag.TagWithLinkCount{
-			Tag: tag.Tag{
-				ID:        row.ID,
-				UserID:    row.UserID,
-				Name:      row.Name,
-				CreatedAt: row.CreatedAt,
-				UpdatedAt: row.UpdatedAt,
-			},
+			ID:        row.ID,
+			UserID:    row.UserID,
+			Name:      row.Name,
+			CreatedAt: row.CreatedAt,
+			UpdatedAt: row.UpdatedAt,
 			LinkCount: int(row.LinkCount),
 		}
 	}

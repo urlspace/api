@@ -30,13 +30,11 @@ func handleTagsList(svc *tag.Service) http.HandlerFunc {
 		items := make([]responseTagListItem, len(list))
 		for i, item := range list {
 			items[i] = responseTagListItem{
-				responseTag: responseTag{
-					ID:        item.ID,
-					Name:      item.Name,
-					CreatedAt: item.CreatedAt,
-					UpdatedAt: item.UpdatedAt,
-				},
-				Count: item.LinkCount,
+				ID:        item.ID,
+				Name:      item.Name,
+				CreatedAt: item.CreatedAt,
+				UpdatedAt: item.UpdatedAt,
+				Count:     item.LinkCount,
 			}
 		}
 

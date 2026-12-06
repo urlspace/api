@@ -88,7 +88,7 @@ func (c *Client) verifyWebhook(header http.Header, body []byte, now time.Time) e
 	mac.Write(body)
 	expected := mac.Sum(nil)
 
-	for _, signature := range strings.Fields(signatures) {
+	for signature := range strings.FieldsSeq(signatures) {
 		version, encoded, ok := strings.Cut(signature, ",")
 		if !ok || version != "v1" {
 			continue

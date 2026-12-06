@@ -57,15 +57,13 @@ func (r *SessionRepository) GetByHash(ctx context.Context, sessionHash string) (
 		return user.AuthSession{}, translateSessionError(err)
 	}
 	return user.AuthSession{
-		Session: user.Session{
-			ID:          row.ID,
-			UserID:      row.UserID,
-			SessionHash: row.SessionHash,
-			Description: row.Description,
-			ExpiresAt:   row.ExpiresAt,
-			CreatedAt:   row.CreatedAt,
-			UpdatedAt:   row.UpdatedAt,
-		},
+		ID:          row.ID,
+		UserID:      row.UserID,
+		SessionHash: row.SessionHash,
+		Description: row.Description,
+		ExpiresAt:   row.ExpiresAt,
+		CreatedAt:   row.CreatedAt,
+		UpdatedAt:   row.UpdatedAt,
 		IsUnlimited: row.IsUnlimited,
 		IsAdmin:     row.IsAdmin,
 		IsBlocked:   row.IsBlocked,

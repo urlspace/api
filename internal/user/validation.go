@@ -31,7 +31,7 @@ func validateEmail(e string) (string, error) {
 		return e, ErrValidationEmailFormat
 	}
 
-	parts := strings.SplitN(e, "@", 2)
+	local, domain, _ := strings.Cut(e, "@")
 
 	// RFC 5322 permits TLD-less domains like "user@mail" or "user@localhost",
 	// but a public SaaS can never deliver a verification email to such an
@@ -39,13 +39,12 @@ func validateEmail(e string) (string, error) {
 	// a non-empty TLD. The LastIndex check rejects "user@mail" (no dot) and
 	// "user@example." (empty TLD); leading-dot cases like "user@.com" are
 	// already rejected by mail.ParseAddress above (empty domain label).
-	domain := parts[1]
 	if i := strings.LastIndex(domain, "."); i <= 0 || i == len(domain)-1 {
 		return e, ErrValidationEmailFormat
 	}
 
 	// RFC 5321 §4.5.3.1 limits the local part (before @) to 64 characters.
-	if len(parts[0]) > 64 {
+	if len(local) > 64 {
 		return e, ErrValidationEmailFormat
 	}
 

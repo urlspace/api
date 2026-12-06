@@ -27,3 +27,7 @@ Prerequisites:
 - `make tunnel-start` — expose the Polar webhook endpoint via Cloudflare Tunnel
 - `make tunnel-stop` — stop the Cloudflare Tunnel
 - `make tunnel-info` — show Cloudflare Tunnel status and connections
+
+## License
+
+Fair source under [FSL-1.1-ALv2](LICENSE.md). Each release becomes Apache-2.0 after two years.

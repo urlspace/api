@@ -68,6 +68,17 @@ func (r *TagRepository) List(ctx context.Context, userID uuid.UUID) ([]tag.TagWi
 	return tags, nil
 }
 
+func (r *TagRepository) Create(ctx context.Context, params tag.CreateParams) (tag.Tag, error) {
+	row, err := r.queries.CreateTag(ctx, db.CreateTagParams{
+		UserID: params.UserID,
+		Name:   params.Name,
+	})
+	if err != nil {
+		return tag.Tag{}, translateTagError(err)
+	}
+	return toTag(row), nil
+}
+
 func (r *TagRepository) Update(ctx context.Context, params tag.UpdateParams) (tag.Tag, error) {
 	row, err := r.queries.UpdateTag(ctx, db.UpdateTagParams{
 		ID:     params.ID,

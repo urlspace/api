@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 
+	"github.com/urlspace/api/internal/config"
 	"uuid"
 )
 
@@ -22,6 +23,7 @@ var (
 type Repository interface {
 	List(ctx context.Context, userID uuid.UUID) ([]TagWithLinkCount, error)
 	Count(ctx context.Context, userID uuid.UUID) (int, error)
+	Create(ctx context.Context, params CreateParams) (Tag, error)
 	Update(ctx context.Context, params UpdateParams) (Tag, error)
 	Delete(ctx context.Context, id uuid.UUID, userID uuid.UUID, cascade bool) (Tag, error)
 	CreateMany(ctx context.Context, userID uuid.UUID, names []string) (int, error)
@@ -29,6 +31,11 @@ type Repository interface {
 	GetTagsForLink(ctx context.Context, linkID uuid.UUID) ([]Tag, error)
 	GetTagsForLinks(ctx context.Context, linkIDs []uuid.UUID) (map[uuid.UUID][]Tag, error)
 	ReplaceLinkTags(ctx context.Context, linkID uuid.UUID, tagIDs []uuid.UUID) error
+}
+
+type CreateParams struct {
+	UserID uuid.UUID
+	Name   string
 }
 
 type UpdateParams struct {
@@ -47,6 +54,25 @@ func NewService(repo Repository) *Service {
 
 func (s *Service) List(ctx context.Context, userID uuid.UUID) ([]TagWithLinkCount, error) {
 	return s.repo.List(ctx, userID)
+}
+
+func (s *Service) Create(ctx context.Context, params CreateParams, unlimited bool) (Tag, error) {
+	name, err := validateName(params.Name)
+	if err != nil {
+		return Tag{}, err
+	}
+
+	if !unlimited {
+		count, err := s.repo.Count(ctx, params.UserID)
+		if err != nil {
+			return Tag{}, err
+		}
+		if count >= config.FreeTagsLimit {
+			return Tag{}, ErrLimitReached
+		}
+	}
+
+	return s.repo.Create(ctx, CreateParams{UserID: params.UserID, Name: name})
 }
 
 func (s *Service) Update(ctx context.Context, params UpdateParams) (Tag, error) {

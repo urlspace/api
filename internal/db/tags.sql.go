@@ -39,6 +39,30 @@ func (q *Queries) CreateLinkTags(ctx context.Context, arg CreateLinkTagsParams) 
 	return err
 }
 
+const createTag = `-- name: CreateTag :one
+INSERT INTO tags (user_id, name)
+VALUES ($1, $2)
+RETURNING id, user_id, name, created_at, updated_at
+`
+
+type CreateTagParams struct {
+	UserID uuid.UUID
+	Name   string
+}
+
+func (q *Queries) CreateTag(ctx context.Context, arg CreateTagParams) (Tag, error) {
+	row := q.db.QueryRow(ctx, createTag, arg.UserID, arg.Name)
+	var i Tag
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.Name,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
 const createTags = `-- name: CreateTags :execrows
 INSERT INTO tags (user_id, name)
 SELECT $1, unnest($2::text [])

@@ -11,6 +11,11 @@ SELECT * FROM tags
 WHERE id = $1 AND user_id = $2
 LIMIT 1;
 
+-- name: CreateTag :one
+INSERT INTO tags (user_id, name)
+VALUES ($1, $2)
+RETURNING *;
+
 -- name: CreateTags :execrows
 INSERT INTO tags (user_id, name)
 SELECT $1, unnest(sqlc.arg('names')::text [])

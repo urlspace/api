@@ -57,6 +57,7 @@ func New(port string, siteURL string, dashboardURL string, userSvc *user.Service
 
 	// tags (protected)
 	mux.Handle("GET /tags", sessionOrTokenAuth(handleTagsList(tagSvc)))
+	mux.Handle("POST /tags", sessionOrTokenAuth(handleTagsCreate(tagSvc)))
 	mux.Handle("PUT /tags/{id}", sessionOrTokenAuth(handleTagsUpdate(tagSvc)))
 	mux.Handle("DELETE /tags/{id}", sessionOrTokenAuth(handleTagsDelete(tagSvc)))
 

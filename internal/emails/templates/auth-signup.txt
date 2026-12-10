@@ -1,4 +1,4 @@
-Welcome to url.space! Verify your email address to get started. This link will expire in 24 hours.
+Welcome to url.space! Activate your account to get started. The activation link expires in 24 hours.
 
 Username
 
@@ -8,4 +8,4 @@ Email
 
 {{.Email}}
 
-Verify your email address {{.Url}}
+Activate account {{.Url}}

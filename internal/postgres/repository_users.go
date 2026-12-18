@@ -3,6 +3,7 @@ package postgres
 import (
 	"context"
 	"errors"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -301,4 +302,8 @@ func (r *UserRepository) Delete(ctx context.Context, id uuid.UUID) (user.User, e
 		return user.User{}, translateUserError(err)
 	}
 	return toUser(row), nil
+}
+
+func (r *UserRepository) DeleteUnverified(ctx context.Context, expiredBefore time.Time) (int64, error) {
+	return r.queries.DeleteUnverifiedUsers(ctx, expiredBefore)
 }

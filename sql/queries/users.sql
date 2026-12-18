@@ -165,3 +165,9 @@ RETURNING *;
 DELETE FROM users
 WHERE id = $1
 RETURNING *;
+
+-- Unverified users can't sign in, so ON DELETE CASCADE has nothing of value to remove.
+-- name: DeleteUnverifiedUsers :execrows
+DELETE FROM users
+WHERE email_verified = FALSE
+    AND email_verification_token_expires_at < sqlc.arg(expired_before)::timestamptz;

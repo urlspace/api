@@ -78,6 +78,7 @@ type Repository interface {
 	SetPendingEmail(ctx context.Context, params SetPendingEmailParams) (User, error)
 	ConfirmEmailChange(ctx context.Context, id uuid.UUID) (User, error)
 	Delete(ctx context.Context, id uuid.UUID) (User, error)
+	DeleteUnverified(ctx context.Context, expiredBefore time.Time) (int64, error)
 }
 
 type SessionCreateParams struct {
@@ -100,6 +101,7 @@ type SessionRepository interface {
 	DeleteByHash(ctx context.Context, sessionHash string) error
 	DeleteByID(ctx context.Context, id uuid.UUID, userID uuid.UUID) error
 	DeleteAllByUserID(ctx context.Context, userID uuid.UUID) error
+	DeleteExpired(ctx context.Context) (int64, error)
 }
 
 type TokenCreateParams struct {

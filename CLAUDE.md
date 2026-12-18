@@ -59,6 +59,7 @@ The codebase follows a **domain-driven layout** with domain packages (`user`, `l
 ### Key layers
 
 - **`cmd/api/main.go`** — Entry point. Wires config, database, repositories, services, tracing, and server. Handles graceful shutdown.
+- **`cmd/cron/main.go`** — Scheduled maintenance binary (Railway cron service, `Dockerfile.cron`). Needs only `DATABASE_URL`; calls repositories directly, runs once and exits. No OpenTelemetry.
 - **`internal/user/`** — User domain: `User`, `Session`, and `Token` models, `Repository`, `SessionRepository`, and `TokenRepository` interfaces, `Service` (business logic for auth flows, CRUD, API token management), validation functions, and sentinel errors.
 - **`internal/link/`** — Link domain: `Link` model, `Repository` interface, validation, and sentinel errors.
 - **`internal/tag/`** — Tag domain: `Tag` model, `Repository` interface, `Service`, validation, and sentinel errors.

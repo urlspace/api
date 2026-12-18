@@ -11,6 +11,10 @@ const EmailVerificationTokenExpiryDuration = 24 * time.Hour
 const PasswordResetTokenExpiryDuration = 1 * time.Hour
 const EmailChangeCodeExpiryDuration = 15 * time.Minute
 
+// Unverified users are deleted this long after their verification token
+// expires, leaving a window for the resend-verification flow.
+const UnverifiedUserRetention = 7 * 24 * time.Hour
+
 const SessionExpiryDuration = 30 * 24 * time.Hour
 const SessionRenewalThreshold = 15 * 24 * time.Hour
 

@@ -108,3 +108,7 @@ func (r *SessionRepository) DeleteByID(ctx context.Context, id uuid.UUID, userID
 func (r *SessionRepository) DeleteAllByUserID(ctx context.Context, userID uuid.UUID) error {
 	return r.queries.DeleteSessionsByUserID(ctx, userID)
 }
+
+func (r *SessionRepository) DeleteExpired(ctx context.Context) (int64, error) {
+	return r.queries.DeleteExpiredSessions(ctx)
+}

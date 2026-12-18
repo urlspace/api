@@ -32,3 +32,7 @@ WHERE session_hash = $1;
 -- name: DeleteSessionsByUserID :exec
 DELETE FROM sessions
 WHERE user_id = $1;
+
+-- name: DeleteExpiredSessions :execrows
+DELETE FROM sessions
+WHERE expires_at < now();

@@ -171,3 +171,18 @@ RETURNING *;
 DELETE FROM users
 WHERE email_verified = FALSE
     AND email_verification_token_expires_at < sqlc.arg(expired_before)::timestamptz;
+
+-- name: ClearExpiredEmailChanges :execrows
+UPDATE users
+SET
+    email_new = NULL,
+    email_new_code_hash = NULL,
+    email_new_code_hash_expires_at = NULL
+WHERE email_new_code_hash_expires_at < now();
+
+-- name: ClearExpiredPasswordResets :execrows
+UPDATE users
+SET
+    password_reset_token_hash = NULL,
+    password_reset_token_expires_at = NULL
+WHERE password_reset_token_expires_at < now();

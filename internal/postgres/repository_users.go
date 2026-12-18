@@ -307,3 +307,11 @@ func (r *UserRepository) Delete(ctx context.Context, id uuid.UUID) (user.User, e
 func (r *UserRepository) DeleteUnverified(ctx context.Context, expiredBefore time.Time) (int64, error) {
 	return r.queries.DeleteUnverifiedUsers(ctx, expiredBefore)
 }
+
+func (r *UserRepository) ClearExpiredEmailChanges(ctx context.Context) (int64, error) {
+	return r.queries.ClearExpiredEmailChanges(ctx)
+}
+
+func (r *UserRepository) ClearExpiredPasswordResets(ctx context.Context) (int64, error) {
+	return r.queries.ClearExpiredPasswordResets(ctx)
+}

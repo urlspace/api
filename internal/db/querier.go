@@ -6,11 +6,14 @@ package db
 
 import (
 	"context"
+	"time"
 
 	"uuid"
 )
 
 type Querier interface {
+	ClearExpiredEmailChanges(ctx context.Context) (int64, error)
+	ClearExpiredPasswordResets(ctx context.Context) (int64, error)
 	ClonePublicCollection(ctx context.Context, arg ClonePublicCollectionParams) (ClonePublicCollectionRow, error)
 	ConfirmEmailChange(ctx context.Context, id uuid.UUID) (User, error)
 	CountCollections(ctx context.Context, userID uuid.UUID) (int64, error)
@@ -27,6 +30,7 @@ type Querier interface {
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
 	DeleteCollection(ctx context.Context, arg DeleteCollectionParams) (Collection, error)
 	DeleteCollectionCascade(ctx context.Context, arg DeleteCollectionCascadeParams) (Collection, error)
+	DeleteExpiredSessions(ctx context.Context) (int64, error)
 	DeleteLink(ctx context.Context, arg DeleteLinkParams) (Link, error)
 	DeleteLinkTags(ctx context.Context, linkID uuid.UUID) error
 	DeleteSessionByHash(ctx context.Context, sessionHash string) error
@@ -36,6 +40,8 @@ type Querier interface {
 	DeleteTagCascade(ctx context.Context, arg DeleteTagCascadeParams) (Tag, error)
 	DeleteToken(ctx context.Context, arg DeleteTokenParams) error
 	DeleteTokensByUserID(ctx context.Context, userID uuid.UUID) error
+	// Unverified users can't sign in, so ON DELETE CASCADE has nothing of value to remove.
+	DeleteUnverifiedUsers(ctx context.Context, expiredBefore time.Time) (int64, error)
 	DeleteUser(ctx context.Context, id uuid.UUID) (User, error)
 	GetCloneCounts(ctx context.Context, arg GetCloneCountsParams) (GetCloneCountsRow, error)
 	GetCollection(ctx context.Context, arg GetCollectionParams) (Collection, error)

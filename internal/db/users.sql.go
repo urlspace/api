@@ -12,6 +12,39 @@ import (
 	"uuid"
 )
 
+const clearExpiredEmailChanges = `-- name: ClearExpiredEmailChanges :execrows
+UPDATE users
+SET
+    email_new = NULL,
+    email_new_code_hash = NULL,
+    email_new_code_hash_expires_at = NULL
+WHERE email_new_code_hash_expires_at < now()
+`
+
+func (q *Queries) ClearExpiredEmailChanges(ctx context.Context) (int64, error) {
+	result, err := q.db.Exec(ctx, clearExpiredEmailChanges)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const clearExpiredPasswordResets = `-- name: ClearExpiredPasswordResets :execrows
+UPDATE users
+SET
+    password_reset_token_hash = NULL,
+    password_reset_token_expires_at = NULL
+WHERE password_reset_token_expires_at < now()
+`
+
+func (q *Queries) ClearExpiredPasswordResets(ctx context.Context) (int64, error) {
+	result, err := q.db.Exec(ctx, clearExpiredPasswordResets)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const confirmEmailChange = `-- name: ConfirmEmailChange :one
 UPDATE users
 SET
@@ -113,6 +146,21 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 		&i.UpdatedAt,
 	)
 	return i, err
+}
+
+const deleteUnverifiedUsers = `-- name: DeleteUnverifiedUsers :execrows
+DELETE FROM users
+WHERE email_verified = FALSE
+    AND email_verification_token_expires_at < $1::timestamptz
+`
+
+// Unverified users can't sign in, so ON DELETE CASCADE has nothing of value to remove.
+func (q *Queries) DeleteUnverifiedUsers(ctx context.Context, expiredBefore time.Time) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteUnverifiedUsers, expiredBefore)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const deleteUser = `-- name: DeleteUser :one

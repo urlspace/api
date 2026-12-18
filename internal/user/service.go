@@ -79,6 +79,8 @@ type Repository interface {
 	ConfirmEmailChange(ctx context.Context, id uuid.UUID) (User, error)
 	Delete(ctx context.Context, id uuid.UUID) (User, error)
 	DeleteUnverified(ctx context.Context, expiredBefore time.Time) (int64, error)
+	ClearExpiredEmailChanges(ctx context.Context) (int64, error)
+	ClearExpiredPasswordResets(ctx context.Context) (int64, error)
 }
 
 type SessionCreateParams struct {

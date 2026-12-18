@@ -46,6 +46,18 @@ func run(ctx context.Context) error {
 	}
 	slog.InfoContext(ctx, "deleted unverified users", slog.Int64("count", users))
 
+	emailChanges, err := userRepo.ClearExpiredEmailChanges(ctx)
+	if err != nil {
+		return fmt.Errorf("failed to clear expired email changes: %w", err)
+	}
+	slog.InfoContext(ctx, "cleared expired email changes", slog.Int64("count", emailChanges))
+
+	passwordResets, err := userRepo.ClearExpiredPasswordResets(ctx)
+	if err != nil {
+		return fmt.Errorf("failed to clear expired password resets: %w", err)
+	}
+	slog.InfoContext(ctx, "cleared expired password resets", slog.Int64("count", passwordResets))
+
 	return nil
 }
 

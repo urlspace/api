@@ -17,8 +17,5 @@ go.work
 # otelc compile-time instrumentation work dir
 .otelc-build/
 
-# Railway IaC SDK (npm)
-/node_modules/
-
 .env
 .DS_Store

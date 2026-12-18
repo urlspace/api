@@ -3,3 +3,4 @@ bin/
 tmp/
 .env
 .air.toml
+/node_modules/

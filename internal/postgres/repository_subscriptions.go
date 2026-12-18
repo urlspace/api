@@ -14,7 +14,9 @@ type SubscriptionRepository struct {
 	queries db.Querier
 }
 
-func NewSubscriptionRepository(queries db.Querier) subscription.Repository {
+var _ subscription.Repository = (*SubscriptionRepository)(nil)
+
+func NewSubscriptionRepository(queries db.Querier) *SubscriptionRepository {
 	return &SubscriptionRepository{queries: queries}
 }
 

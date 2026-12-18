@@ -17,7 +17,9 @@ type LinkRepository struct {
 	queries db.Querier
 }
 
-func NewLinkRepository(queries db.Querier) link.Repository {
+var _ link.Repository = (*LinkRepository)(nil)
+
+func NewLinkRepository(queries db.Querier) *LinkRepository {
 	return &LinkRepository{queries: queries}
 }
 

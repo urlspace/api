@@ -15,7 +15,9 @@ type TagRepository struct {
 	queries db.Querier
 }
 
-func NewTagRepository(queries db.Querier) tag.Repository {
+var _ tag.Repository = (*TagRepository)(nil)
+
+func NewTagRepository(queries db.Querier) *TagRepository {
 	return &TagRepository{queries: queries}
 }
 

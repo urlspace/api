@@ -14,7 +14,9 @@ type TokenRepository struct {
 	queries db.Querier
 }
 
-func NewTokenRepository(queries db.Querier) user.TokenRepository {
+var _ user.TokenRepository = (*TokenRepository)(nil)
+
+func NewTokenRepository(queries db.Querier) *TokenRepository {
 	return &TokenRepository{queries: queries}
 }
 

@@ -14,7 +14,9 @@ type SessionRepository struct {
 	queries db.Querier
 }
 
-func NewSessionRepository(queries db.Querier) user.SessionRepository {
+var _ user.SessionRepository = (*SessionRepository)(nil)
+
+func NewSessionRepository(queries db.Querier) *SessionRepository {
 	return &SessionRepository{queries: queries}
 }
 

@@ -15,7 +15,9 @@ type CollectionRepository struct {
 	queries db.Querier
 }
 
-func NewCollectionRepository(queries db.Querier) collection.Repository {
+var _ collection.Repository = (*CollectionRepository)(nil)
+
+func NewCollectionRepository(queries db.Querier) *CollectionRepository {
 	return &CollectionRepository{queries: queries}
 }
 

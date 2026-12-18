@@ -16,7 +16,9 @@ type UserRepository struct {
 	queries db.Querier
 }
 
-func NewUserRepository(queries db.Querier) user.Repository {
+var _ user.Repository = (*UserRepository)(nil)
+
+func NewUserRepository(queries db.Querier) *UserRepository {
 	return &UserRepository{queries: queries}
 }
 

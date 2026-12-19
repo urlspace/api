@@ -1,7 +1,6 @@
 package server
 
 import (
-	"errors"
 	"net/http"
 	"time"
 
@@ -31,12 +30,9 @@ type publicUserGetResponse struct {
 func handlePublicUserGet(userSvc *user.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		result, err := userSvc.GetPublic(r.Context(), r.PathValue("username"))
-		if errors.Is(err, user.ErrNotFound) {
-			handleNotFound(w, r)
-			return
-		}
 		if err != nil {
-			handleServerError(r.Context(), w, err, "failed to get public user")
+			statusCode, errorMessage := user.MapErrorToHTTP(r.Context(), err)
+			writeJSONError(w, statusCode, errorMessage)
 			return
 		}
 

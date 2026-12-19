@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"encoding/json/v2"
+	"errors"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -359,6 +360,17 @@ func handleClientError(ctx context.Context, w http.ResponseWriter, err error, me
 }
 
 func handleServerError(ctx context.Context, w http.ResponseWriter, err error, message string) {
+	// Decision (future me): context errors are transport conditions, mapped like the domain
+	// mappers: a client disconnect is 499 (nginx/gRPC convention), a missed deadline is 504.
+	// No log here: loggingMiddleware already records the request with its status.
+	if errors.Is(err, context.Canceled) {
+		writeJSONError(w, 499, "request cancelled")
+		return
+	}
+	if errors.Is(err, context.DeadlineExceeded) {
+		writeJSONError(w, http.StatusGatewayTimeout, "request timeout")
+		return
+	}
 	slog.ErrorContext(ctx, "server error", slog.String("error", err.Error()), slog.String("message", message))
 	writeJSONError(w, http.StatusInternalServerError, "internal server error")
 }

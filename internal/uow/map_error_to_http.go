@@ -18,7 +18,7 @@ import (
 // coordinates across both domains.
 func MapErrorToHTTP(ctx context.Context, err error) (int, string) {
 	if errors.Is(err, context.DeadlineExceeded) {
-		return http.StatusRequestTimeout, "request timeout"
+		return http.StatusGatewayTimeout, "request timeout"
 	}
 	if errors.Is(err, context.Canceled) {
 		return 499, "request cancelled"

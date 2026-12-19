@@ -1,7 +1,6 @@
 package server
 
 import (
-	"errors"
 	"net/http"
 	"net/url"
 	"time"
@@ -58,10 +57,6 @@ func handlePublicCollectionGet(collectionSvc *collection.Service) http.HandlerFu
 		}
 
 		result, err := collectionSvc.GetPublic(r.Context(), r.PathValue("username"), r.PathValue("slug"), password)
-		if errors.Is(err, collection.ErrNotFound) {
-			handleNotFound(w, r)
-			return
-		}
 		if err != nil {
 			statusCode, errorMessage := collection.MapErrorToHTTP(r.Context(), err)
 			writeJSONError(w, statusCode, errorMessage)

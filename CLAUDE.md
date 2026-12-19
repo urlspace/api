@@ -79,7 +79,7 @@ HTTP request → middleware stack → handler → domain Service → Repository 
 
 ### Routing
 
-All routes are prefixed with `/v1/` via `http.StripPrefix`. Routes are registered in `internal/server/server.go` using `http.ServeMux` with method prefixes (e.g., `GET /links/{id}`).
+All routes are registered with the full `/v1/` path on a single `http.ServeMux` in `internal/server/server.go`, with method prefixes (e.g., `GET /v1/links/{id}`). No `http.StripPrefix`: nesting muxes hides the matched pattern from OTel instrumentation, so spans and the `http_route` metric label would all read `/v1/`.
 
 Middleware composition:
 

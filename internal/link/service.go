@@ -1,6 +1,7 @@
 package link
 
 import (
+	"bufio"
 	"context"
 	"encoding/json/v2"
 	"errors"
@@ -23,6 +24,7 @@ import (
 	"go.opentelemetry.io/otel/trace"
 	"golang.org/x/net/html"
 	"golang.org/x/net/html/charset"
+	textunicode "golang.org/x/text/encoding/unicode"
 )
 
 var tracer = otel.Tracer("github.com/urlspace/api/internal/link")
@@ -213,13 +215,17 @@ func (s *Service) FetchMetadata(ctx context.Context, userID uuid.UUID, rawURL st
 	}
 
 	// Converts pages in other encodings (e.g. windows-1250) to UTF-8, using
-	// the Content-Type header or a <meta charset> near the top of the page.
-	body, err := charset.NewReader(io.LimitReader(res.Body, metadataMaxBytes), contentType)
-	if err != nil {
-		return Metadata{}
+	// the Content-Type header or a <meta charset> in the first 1024 bytes.
+	// Decision (future me): when neither is found, the charset package guesses
+	// windows-1252; UTF-8 is a far more likely default today.
+	body := bufio.NewReader(io.LimitReader(res.Body, metadataMaxBytes))
+	head, _ := body.Peek(1024)
+	enc, name, certain := charset.DetermineEncoding(head, contentType)
+	if !certain && name == "windows-1252" {
+		enc = textunicode.UTF8
 	}
 
-	metadata := extractMetadata(body)
+	metadata := extractMetadata(enc.NewDecoder().Reader(body))
 	if metadata.Title == "" && metadata.Description == "" {
 		outcome = "empty"
 	} else {

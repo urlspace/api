@@ -1,0 +1,9 @@
+A user deleted their account on url.space.
+
+Username
+
+{{.Username}}
+
+Email
+
+{{.Email}}

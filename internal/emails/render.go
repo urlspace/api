@@ -78,6 +78,17 @@ type AdminNewUserParams struct {
 	Email    string
 }
 
+//go:embed templates/admin-user-deleted.html
+var AdminUserDeletedTemplateHtml string
+
+//go:embed templates/admin-user-deleted.txt
+var AdminUserDeletedTemplateTxt string
+
+type AdminUserDeletedParams struct {
+	Username string
+	Email    string
+}
+
 func RenderTemplateHtml(template string, data any) (string, error) {
 	tmpl, err := templateHtml.New("email").Parse(template)
 	if err != nil {

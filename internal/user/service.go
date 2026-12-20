@@ -531,17 +531,22 @@ func (s *Service) Verify(ctx context.Context, token string) error {
 		return err
 	}
 
+	// Decision (future me): the admin notification must never affect the
+	// verification, which has already succeeded. Render errors are logged and
+	// the email skipped, the same way send errors are handled.
 	templateParams := emails.AdminNewUserParams{
 		Username: u.Username,
 		Email:    u.Email,
 	}
 	bodyHtml, err := emails.RenderTemplateHtml(emails.AdminNewUserTemplateHtml, templateParams)
 	if err != nil {
-		return fmt.Errorf("failed to render html email template: %w", err)
+		slog.ErrorContext(ctx, "failed to render html email template", slog.String("error", err.Error()))
+		return nil
 	}
 	bodyText, err := emails.RenderTemplateTxt(emails.AdminNewUserTemplateTxt, templateParams)
 	if err != nil {
-		return fmt.Errorf("failed to render text email template: %w", err)
+		slog.ErrorContext(ctx, "failed to render text email template", slog.String("error", err.Error()))
+		return nil
 	}
 
 	// Decision (future me): fire-and-forget admin notification. The Verify
@@ -916,7 +921,8 @@ func (s *Service) Delete(ctx context.Context, id uuid.UUID) (User, error) {
 	return s.UserRepo.Delete(ctx, id)
 }
 
-// DeleteSelf removes the authenticated user after verifying their password.
+// DeleteSelf removes the authenticated user after verifying their password
+// and sends a fire-and-forget admin notification.
 func (s *Service) DeleteSelf(ctx context.Context, userID uuid.UUID, password string) error {
 	password, err := validatePassword(password)
 	if err != nil {
@@ -938,7 +944,50 @@ func (s *Service) DeleteSelf(ctx context.Context, userID uuid.UUID, password str
 	}
 
 	_, err = s.UserRepo.Delete(ctx, userID)
-	return err
+	if err != nil {
+		return err
+	}
+
+	// Decision (future me): the admin notification must never affect the
+	// deletion, which has already succeeded. Render errors are logged and the
+	// email skipped, the same way send errors are handled.
+	templateParams := emails.AdminUserDeletedParams{
+		Username: u.Username,
+		Email:    u.Email,
+	}
+	bodyHtml, err := emails.RenderTemplateHtml(emails.AdminUserDeletedTemplateHtml, templateParams)
+	if err != nil {
+		slog.ErrorContext(ctx, "failed to render html email template", slog.String("error", err.Error()))
+		return nil
+	}
+	bodyText, err := emails.RenderTemplateTxt(emails.AdminUserDeletedTemplateTxt, templateParams)
+	if err != nil {
+		slog.ErrorContext(ctx, "failed to render text email template", slog.String("error", err.Error()))
+		return nil
+	}
+
+	// Decision (future me): fire-and-forget admin notification. The delete
+	// already succeeded, so a slow or failing Resend call must not fail the
+	// response. WithoutCancel keeps the send alive after the handler returns,
+	// and recover stops a panic in the goroutine from crashing the process.
+	detached := context.WithoutCancel(ctx)
+	go func() {
+		defer func() {
+			if r := recover(); r != nil {
+				slog.ErrorContext(detached, "email send panicked", slog.Any("recover", r))
+			}
+		}()
+		if err := s.EmailSender.Send(detached, emails.EmailSendParams{
+			To:      []string{s.AdminEmail},
+			Text:    bodyText,
+			Html:    bodyHtml,
+			Subject: "User deleted account on url.space",
+		}); err != nil {
+			slog.ErrorContext(detached, "failed to send email", slog.String("error", err.Error()))
+		}
+	}()
+
+	return nil
 }
 
 // UpdateDisplayName changes the authenticated user's display name.

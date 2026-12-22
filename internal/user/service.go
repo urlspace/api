@@ -324,17 +324,22 @@ var (
 	ErrTokenLimitReached      = errors.New("token limit reached, revoke an unused token first")
 )
 
+type PolarClient interface {
+	UpdateCustomerByExternalID(ctx context.Context, externalID string, params polar.CustomerUpdateParams) (polar.Customer, error)
+	DeleteCustomerByExternalID(ctx context.Context, externalID string) error
+}
+
 type Service struct {
 	UserRepo    Repository
 	SessionRepo SessionRepository
 	TokenRepo   TokenRepository
 	EmailSender emails.EmailSender
-	PolarClient *polar.Client
+	PolarClient PolarClient
 	SiteURL     string
 	AdminEmail  string
 }
 
-func NewService(userRepo Repository, sessionRepo SessionRepository, tokenRepo TokenRepository, emailSender emails.EmailSender, polarClient *polar.Client, siteURL string, adminEmail string) *Service {
+func NewService(userRepo Repository, sessionRepo SessionRepository, tokenRepo TokenRepository, emailSender emails.EmailSender, polarClient PolarClient, siteURL string, adminEmail string) *Service {
 	return &Service{
 		UserRepo:    userRepo,
 		SessionRepo: sessionRepo,

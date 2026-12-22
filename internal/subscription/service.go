@@ -35,14 +35,23 @@ type UpsertParams struct {
 	PolarModifiedAt     time.Time
 }
 
+type PolarClient interface {
+	GetCustomerByExternalID(ctx context.Context, externalID string) (polar.Customer, error)
+	CreateCustomer(ctx context.Context, params polar.CustomerCreateParams) (polar.Customer, error)
+	UpdateCustomerByExternalID(ctx context.Context, externalID string, params polar.CustomerUpdateParams) (polar.Customer, error)
+	CreateCheckout(ctx context.Context, params polar.CheckoutCreateParams) (polar.Checkout, error)
+	CreateCustomerSession(ctx context.Context, params polar.CustomerSessionCreateParams) (polar.CustomerSession, error)
+	ParseWebhook(header http.Header, body []byte) (polar.WebhookEvent, error)
+}
+
 type Service struct {
 	repo        Repository
-	polarClient *polar.Client
+	polarClient PolarClient
 	productIDs  []string
 	siteURL     string
 }
 
-func NewService(repo Repository, polarClient *polar.Client, productIDs []string, siteURL string) *Service {
+func NewService(repo Repository, polarClient PolarClient, productIDs []string, siteURL string) *Service {
 	return &Service{
 		repo:        repo,
 		polarClient: polarClient,

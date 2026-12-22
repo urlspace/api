@@ -8,15 +8,17 @@ import (
 	"github.com/urlspace/api/internal/uow"
 )
 
-type unitOfWork struct {
+type UnitOfWork struct {
 	pool *pgxpool.Pool
 }
 
-func NewUnitOfWork(pool *pgxpool.Pool) uow.UnitOfWork {
-	return &unitOfWork{pool: pool}
+var _ uow.UnitOfWork = (*UnitOfWork)(nil)
+
+func NewUnitOfWork(pool *pgxpool.Pool) *UnitOfWork {
+	return &UnitOfWork{pool: pool}
 }
 
-func (u *unitOfWork) RunInTx(ctx context.Context, fn func(uow.Repositories) error) error {
+func (u *UnitOfWork) RunInTx(ctx context.Context, fn func(uow.Repositories) error) error {
 	tx, err := u.pool.Begin(ctx)
 	if err != nil {
 		return err

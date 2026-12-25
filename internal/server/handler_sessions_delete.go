@@ -16,14 +16,13 @@ func handleSessionsDelete(svc *user.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		userID, _ := getUserIDFromContext(r.Context())
 
-		id := r.PathValue("id")
-		idUuid, err := uuid.Parse(id)
+		id, err := uuid.Parse(r.PathValue("id"))
 		if err != nil {
 			handleClientError(r.Context(), w, err, "invalid id parameter")
 			return
 		}
 
-		if err := svc.SessionDelete(r.Context(), idUuid, userID); err != nil {
+		if err := svc.SessionDelete(r.Context(), id, userID); err != nil {
 			statusCode, errorMessage := user.MapErrorToHTTP(r.Context(), err)
 			writeJSONError(w, statusCode, errorMessage)
 			return

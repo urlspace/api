@@ -98,8 +98,8 @@ func (r *UserRepository) List(ctx context.Context) ([]user.User, error) {
 	return users, nil
 }
 
-func (r *UserRepository) GetById(ctx context.Context, id uuid.UUID) (user.User, error) {
-	row, err := r.queries.GetUserById(ctx, id)
+func (r *UserRepository) GetByID(ctx context.Context, id uuid.UUID) (user.User, error) {
+	row, err := r.queries.GetUserByID(ctx, id)
 	if err != nil {
 		return user.User{}, translateUserError(err)
 	}
@@ -234,12 +234,12 @@ func (r *UserRepository) SetPendingEmail(ctx context.Context, params user.SetPen
 	return toUser(row), nil
 }
 
-func (r *UserRepository) GetByIdAndEmailNewCodeHash(ctx context.Context, id uuid.UUID, codeHash string) (user.User, error) {
-	args := db.GetUserByIdAndEmailNewCodeHashParams{
+func (r *UserRepository) GetByIDAndEmailNewCodeHash(ctx context.Context, id uuid.UUID, codeHash string) (user.User, error) {
+	args := db.GetUserByIDAndEmailNewCodeHashParams{
 		ID:               id,
 		EmailNewCodeHash: &codeHash,
 	}
-	row, err := r.queries.GetUserByIdAndEmailNewCodeHash(ctx, args)
+	row, err := r.queries.GetUserByIDAndEmailNewCodeHash(ctx, args)
 	if err != nil {
 		return user.User{}, translateUserError(err)
 	}
@@ -278,8 +278,8 @@ func (r *UserRepository) UpdatePassword(ctx context.Context, id uuid.UUID, passw
 	return toUser(row), nil
 }
 
-func (r *UserRepository) LockById(ctx context.Context, id uuid.UUID) error {
-	_, err := r.queries.LockUserById(ctx, id)
+func (r *UserRepository) LockByID(ctx context.Context, id uuid.UUID) error {
+	_, err := r.queries.LockUserByID(ctx, id)
 	if err != nil {
 		return translateUserError(err)
 	}

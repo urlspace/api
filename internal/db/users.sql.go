@@ -318,7 +318,7 @@ func (q *Queries) GetUserByEmailVerificationTokenHash(ctx context.Context, email
 	return i, err
 }
 
-const getUserById = `-- name: GetUserById :one
+const getUserByID = `-- name: GetUserByID :one
 SELECT id, username, display_name, email, email_verified, email_verification_token_hash, email_verification_token_expires_at, email_new, email_new_code_hash, email_new_code_hash_expires_at, password, password_reset_token_hash, password_reset_token_expires_at, is_admin, is_unlimited, is_blocked, created_at, updated_at FROM users
 WHERE
     id
@@ -327,8 +327,8 @@ WHERE
 LIMIT 1
 `
 
-func (q *Queries) GetUserById(ctx context.Context, id uuid.UUID) (User, error) {
-	row := q.db.QueryRow(ctx, getUserById, id)
+func (q *Queries) GetUserByID(ctx context.Context, id uuid.UUID) (User, error) {
+	row := q.db.QueryRow(ctx, getUserByID, id)
 	var i User
 	err := row.Scan(
 		&i.ID,
@@ -353,19 +353,19 @@ func (q *Queries) GetUserById(ctx context.Context, id uuid.UUID) (User, error) {
 	return i, err
 }
 
-const getUserByIdAndEmailNewCodeHash = `-- name: GetUserByIdAndEmailNewCodeHash :one
+const getUserByIDAndEmailNewCodeHash = `-- name: GetUserByIDAndEmailNewCodeHash :one
 SELECT id, username, display_name, email, email_verified, email_verification_token_hash, email_verification_token_expires_at, email_new, email_new_code_hash, email_new_code_hash_expires_at, password, password_reset_token_hash, password_reset_token_expires_at, is_admin, is_unlimited, is_blocked, created_at, updated_at FROM users
 WHERE id = $1 AND email_new_code_hash = $2
 LIMIT 1
 `
 
-type GetUserByIdAndEmailNewCodeHashParams struct {
+type GetUserByIDAndEmailNewCodeHashParams struct {
 	ID               uuid.UUID
 	EmailNewCodeHash *string
 }
 
-func (q *Queries) GetUserByIdAndEmailNewCodeHash(ctx context.Context, arg GetUserByIdAndEmailNewCodeHashParams) (User, error) {
-	row := q.db.QueryRow(ctx, getUserByIdAndEmailNewCodeHash, arg.ID, arg.EmailNewCodeHash)
+func (q *Queries) GetUserByIDAndEmailNewCodeHash(ctx context.Context, arg GetUserByIDAndEmailNewCodeHashParams) (User, error) {
+	row := q.db.QueryRow(ctx, getUserByIDAndEmailNewCodeHash, arg.ID, arg.EmailNewCodeHash)
 	var i User
 	err := row.Scan(
 		&i.ID,
@@ -486,14 +486,14 @@ func (q *Queries) ListUsers(ctx context.Context) ([]User, error) {
 	return items, nil
 }
 
-const lockUserById = `-- name: LockUserById :one
+const lockUserByID = `-- name: LockUserByID :one
 SELECT id FROM users
 WHERE id = $1
 FOR UPDATE
 `
 
-func (q *Queries) LockUserById(ctx context.Context, id uuid.UUID) (uuid.UUID, error) {
-	row := q.db.QueryRow(ctx, lockUserById, id)
+func (q *Queries) LockUserByID(ctx context.Context, id uuid.UUID) (uuid.UUID, error) {
+	row := q.db.QueryRow(ctx, lockUserByID, id)
 	var id_2 uuid.UUID
 	err := row.Scan(&id_2)
 	return id_2, err

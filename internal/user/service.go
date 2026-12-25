@@ -59,12 +59,12 @@ type SetPendingEmailParams struct {
 type Repository interface {
 	GetPublic(ctx context.Context, username string) (PublicUser, error)
 	List(ctx context.Context) ([]User, error)
-	GetById(ctx context.Context, id uuid.UUID) (User, error)
+	GetByID(ctx context.Context, id uuid.UUID) (User, error)
 	GetStats(ctx context.Context, id uuid.UUID) (Stats, error)
 	GetByEmail(ctx context.Context, email string) (User, error)
 	GetByEmailVerificationTokenHash(ctx context.Context, hash string) (User, error)
 	GetByPasswordResetTokenHash(ctx context.Context, hash string) (User, error)
-	GetByIdAndEmailNewCodeHash(ctx context.Context, id uuid.UUID, codeHash string) (User, error)
+	GetByIDAndEmailNewCodeHash(ctx context.Context, id uuid.UUID, codeHash string) (User, error)
 	Create(ctx context.Context, params CreateParams) (User, error)
 	Verify(ctx context.Context, id uuid.UUID) (User, error)
 	UpdateVerificationToken(ctx context.Context, params UpdateVerificationTokenParams) (User, error)
@@ -73,7 +73,7 @@ type Repository interface {
 	UpdatePassword(ctx context.Context, id uuid.UUID, passwordHash string) (User, error)
 	UpdateDisplayName(ctx context.Context, id uuid.UUID, displayName string) (User, error)
 	UpdateUsername(ctx context.Context, id uuid.UUID, username string) (User, error)
-	LockById(ctx context.Context, id uuid.UUID) error
+	LockByID(ctx context.Context, id uuid.UUID) error
 	UpdateIsUnlimited(ctx context.Context, id uuid.UUID, isUnlimited bool) (User, error)
 	SetPendingEmail(ctx context.Context, params SetPendingEmailParams) (User, error)
 	ConfirmEmailChange(ctx context.Context, id uuid.UUID) (User, error)
@@ -855,9 +855,9 @@ func (s *Service) GetPublic(ctx context.Context, username string) (PublicUser, e
 	return s.UserRepo.GetPublic(ctx, username)
 }
 
-// GetById retrieves a user by ID.
-func (s *Service) GetById(ctx context.Context, id uuid.UUID) (User, error) {
-	return s.UserRepo.GetById(ctx, id)
+// GetByID retrieves a user by ID.
+func (s *Service) GetByID(ctx context.Context, id uuid.UUID) (User, error) {
+	return s.UserRepo.GetByID(ctx, id)
 }
 
 func (s *Service) GetStats(ctx context.Context, u User) (Stats, error) {
@@ -938,7 +938,7 @@ func (s *Service) DeleteSelf(ctx context.Context, userID uuid.UUID, password str
 		return err
 	}
 
-	u, err := s.UserRepo.GetById(ctx, userID)
+	u, err := s.UserRepo.GetByID(ctx, userID)
 	if err != nil {
 		return err
 	}
@@ -1021,7 +1021,7 @@ func (s *Service) UpdateUsername(ctx context.Context, userID uuid.UUID, username
 		return User{}, err
 	}
 
-	u, err := s.UserRepo.GetById(ctx, userID)
+	u, err := s.UserRepo.GetByID(ctx, userID)
 	if err != nil {
 		return User{}, err
 	}
@@ -1046,7 +1046,7 @@ func (s *Service) UpdatePassword(ctx context.Context, userID uuid.UUID, currentP
 		return err
 	}
 
-	u, err := s.UserRepo.GetById(ctx, userID)
+	u, err := s.UserRepo.GetByID(ctx, userID)
 	if err != nil {
 		return err
 	}
@@ -1139,7 +1139,7 @@ func (s *Service) RequestEmailChange(ctx context.Context, userID uuid.UUID, newE
 		return err
 	}
 
-	u, err := s.UserRepo.GetById(ctx, userID)
+	u, err := s.UserRepo.GetByID(ctx, userID)
 	if err != nil {
 		return err
 	}
@@ -1215,7 +1215,7 @@ func (s *Service) ConfirmEmailChange(ctx context.Context, userID uuid.UUID, code
 		return err
 	}
 
-	u, err := s.UserRepo.GetByIdAndEmailNewCodeHash(ctx, userID, hashToken(code))
+	u, err := s.UserRepo.GetByIDAndEmailNewCodeHash(ctx, userID, hashToken(code))
 	if err != nil {
 		if errors.Is(err, ErrNotFound) {
 			return ErrEmailChangeCodeInvalid
@@ -1357,7 +1357,7 @@ func (s *Service) TokenCreate(ctx context.Context, userID uuid.UUID, password, d
 		return TokenCreateResult{}, err
 	}
 
-	u, err := s.UserRepo.GetById(ctx, userID)
+	u, err := s.UserRepo.GetByID(ctx, userID)
 	if err != nil {
 		return TokenCreateResult{}, err
 	}

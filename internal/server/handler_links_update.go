@@ -27,8 +27,7 @@ func handleLinksUpdate(uowSvc *uow.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		userID, _ := getUserIDFromContext(r.Context())
 
-		id := r.PathValue("id")
-		idUuid, err := uuid.Parse(id)
+		id, err := uuid.Parse(r.PathValue("id"))
 		if err != nil {
 			handleClientError(r.Context(), w, err, "invalid id parameter")
 			return
@@ -42,16 +41,16 @@ func handleLinksUpdate(uowSvc *uow.Service) http.HandlerFunc {
 
 		var collectionID *uuid.UUID
 		if body.CollectionID != nil {
-			id, err := uuid.Parse(*body.CollectionID)
+			collectionUUID, err := uuid.Parse(*body.CollectionID)
 			if err != nil {
 				handleClientError(r.Context(), w, err, "invalid collectionId")
 				return
 			}
-			collectionID = &id
+			collectionID = &collectionUUID
 		}
 
 		result, err := uowSvc.UpdateLink(r.Context(), uow.UpdateLinkParams{
-			ID:           idUuid,
+			ID:           id,
 			UserID:       userID,
 			Title:        body.Title,
 			URL:          body.URL,

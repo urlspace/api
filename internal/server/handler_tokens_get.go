@@ -16,14 +16,13 @@ func handleTokensGet(svc *user.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		userID, _ := getUserIDFromContext(r.Context())
 
-		id := r.PathValue("id")
-		idUuid, err := uuid.Parse(id)
+		id, err := uuid.Parse(r.PathValue("id"))
 		if err != nil {
 			handleClientError(r.Context(), w, err, "invalid id parameter")
 			return
 		}
 
-		t, err := svc.TokenGetByID(r.Context(), idUuid, userID)
+		t, err := svc.TokenGetByID(r.Context(), id, userID)
 		if err != nil {
 			statusCode, errorMessage := user.MapErrorToHTTP(r.Context(), err)
 			writeJSONError(w, statusCode, errorMessage)

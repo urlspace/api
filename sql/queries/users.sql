@@ -12,7 +12,7 @@ WHERE u.username = $1
     AND (u.is_unlimited = TRUE OR u.is_admin = TRUE)
 ORDER BY c.name, c.id;
 
--- name: GetUserById :one
+-- name: GetUserByID :one
 SELECT * FROM users
 WHERE
     id
@@ -99,7 +99,7 @@ SET
 WHERE id = $1
 RETURNING *;
 
--- name: LockUserById :one
+-- name: LockUserByID :one
 SELECT id FROM users
 WHERE id = $1
 FOR UPDATE;
@@ -127,7 +127,7 @@ SET
 WHERE id = $1
 RETURNING *;
 
--- name: GetUserByIdAndEmailNewCodeHash :one
+-- name: GetUserByIDAndEmailNewCodeHash :one
 SELECT * FROM users
 WHERE id = $1 AND email_new_code_hash = $2
 LIMIT 1;

@@ -3,7 +3,7 @@ INSERT INTO tokens (user_id, description, token_hash, token_suffix)
 VALUES ($1, $2, $3, $4)
 RETURNING *;
 
--- name: GetTokenById :one
+-- name: GetTokenByID :one
 SELECT * FROM tokens
 WHERE id = $1 AND user_id = $2
 LIMIT 1;

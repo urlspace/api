@@ -124,19 +124,19 @@ func (q *Queries) GetTokenByHash(ctx context.Context, tokenHash string) (GetToke
 	return i, err
 }
 
-const getTokenById = `-- name: GetTokenById :one
+const getTokenByID = `-- name: GetTokenByID :one
 SELECT id, user_id, token_hash, token_suffix, description, last_used_at, created_at, updated_at FROM tokens
 WHERE id = $1 AND user_id = $2
 LIMIT 1
 `
 
-type GetTokenByIdParams struct {
+type GetTokenByIDParams struct {
 	ID     uuid.UUID
 	UserID uuid.UUID
 }
 
-func (q *Queries) GetTokenById(ctx context.Context, arg GetTokenByIdParams) (Token, error) {
-	row := q.db.QueryRow(ctx, getTokenById, arg.ID, arg.UserID)
+func (q *Queries) GetTokenByID(ctx context.Context, arg GetTokenByIDParams) (Token, error) {
+	row := q.db.QueryRow(ctx, getTokenByID, arg.ID, arg.UserID)
 	var i Token
 	err := row.Scan(
 		&i.ID,

@@ -14,14 +14,13 @@ type usersGetResponse struct {
 
 func handleUsersGet(svc *user.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		id := r.PathValue("id")
-		idUuid, err := uuid.Parse(id)
+		id, err := uuid.Parse(r.PathValue("id"))
 		if err != nil {
 			handleClientError(r.Context(), w, err, "invalid id parameter")
 			return
 		}
 
-		u, err := svc.GetById(r.Context(), idUuid)
+		u, err := svc.GetByID(r.Context(), id)
 		if err != nil {
 			statusCode, errorMessage := user.MapErrorToHTTP(r.Context(), err)
 			writeJSONError(w, statusCode, errorMessage)

@@ -35,7 +35,7 @@ func handleSubscriptionsCheckout(userSvc *user.Service, subscriptionSvc *subscri
 			return
 		}
 
-		u, err := userSvc.GetById(r.Context(), userID)
+		u, err := userSvc.GetByID(r.Context(), userID)
 		if err != nil {
 			statusCode, errorMessage := user.MapErrorToHTTP(r.Context(), err)
 			writeJSONError(w, statusCode, errorMessage)

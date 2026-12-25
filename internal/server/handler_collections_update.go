@@ -25,8 +25,7 @@ func handleCollectionsUpdate(collectionSvc *collection.Service) http.HandlerFunc
 	return func(w http.ResponseWriter, r *http.Request) {
 		userID, _ := getUserIDFromContext(r.Context())
 
-		id := r.PathValue("id")
-		idUuid, err := uuid.Parse(id)
+		id, err := uuid.Parse(r.PathValue("id"))
 		if err != nil {
 			handleClientError(r.Context(), w, err, "invalid id parameter")
 			return
@@ -51,7 +50,7 @@ func handleCollectionsUpdate(collectionSvc *collection.Service) http.HandlerFunc
 		slug := body.Slug
 		password := body.Password
 		if !canPublish {
-			current, err := collectionSvc.Get(r.Context(), idUuid, userID)
+			current, err := collectionSvc.Get(r.Context(), id, userID)
 			if err != nil {
 				statusCode, errorMessage := collection.MapErrorToHTTP(r.Context(), err)
 				writeJSONError(w, statusCode, errorMessage)
@@ -67,7 +66,7 @@ func handleCollectionsUpdate(collectionSvc *collection.Service) http.HandlerFunc
 		}
 
 		result, err := collectionSvc.Update(r.Context(), collection.UpdateParams{
-			ID:          idUuid,
+			ID:          id,
 			UserID:      userID,
 			Name:        body.Name,
 			Slug:        slug,

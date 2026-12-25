@@ -18,7 +18,7 @@ func (s *Service) SyncSubscription(ctx context.Context, params subscription.Upse
 		// Serialize syncs per user so concurrent webhooks for different
 		// subscriptions can't compute is_unlimited from each other's uncommitted
 		// rows.
-		err := repos.Users.LockById(ctx, params.UserID)
+		err := repos.Users.LockByID(ctx, params.UserID)
 		if errors.Is(err, user.ErrNotFound) {
 			return subscription.ErrUserNotFound
 		}

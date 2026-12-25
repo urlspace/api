@@ -16,14 +16,13 @@ func handleLinksDelete(uowSvc *uow.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		userID, _ := getUserIDFromContext(r.Context())
 
-		id := r.PathValue("id")
-		idUuid, err := uuid.Parse(id)
+		id, err := uuid.Parse(r.PathValue("id"))
 		if err != nil {
 			handleClientError(r.Context(), w, err, "invalid id parameter")
 			return
 		}
 
-		result, err := uowSvc.DeleteLink(r.Context(), idUuid, userID)
+		result, err := uowSvc.DeleteLink(r.Context(), id, userID)
 		if err != nil {
 			statusCode, errorMessage := uow.MapErrorToHTTP(r.Context(), err)
 			writeJSONError(w, statusCode, errorMessage)

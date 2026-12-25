@@ -24,7 +24,7 @@ func handleMeGet(svc *user.Service) http.HandlerFunc {
 			return
 		}
 
-		u, err := svc.GetById(r.Context(), userID)
+		u, err := svc.GetByID(r.Context(), userID)
 		if err != nil {
 			statusCode, errorMessage := user.MapErrorToHTTP(r.Context(), err)
 			writeJSONError(w, statusCode, errorMessage)

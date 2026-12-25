@@ -59,7 +59,7 @@ func (r *TokenRepository) CountByUserID(ctx context.Context, userID uuid.UUID) (
 }
 
 func (r *TokenRepository) GetByID(ctx context.Context, id uuid.UUID, userID uuid.UUID) (user.Token, error) {
-	row, err := r.queries.GetTokenById(ctx, db.GetTokenByIdParams{
+	row, err := r.queries.GetTokenByID(ctx, db.GetTokenByIDParams{
 		ID:     id,
 		UserID: userID,
 	})

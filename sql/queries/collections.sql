@@ -67,9 +67,9 @@ WHERE id = $1 AND user_id = $2
 LIMIT 1;
 
 -- name: ListCollections :many
-SELECT c.*, COUNT(l.id) AS link_count
+SELECT c.*, count(l.id) AS link_count
 FROM collections c
-    LEFT JOIN links l ON l.collection_id = c.id
+LEFT JOIN links l ON l.collection_id = c.id
 WHERE c.user_id = $1
 GROUP BY c.id
 ORDER BY c.name;

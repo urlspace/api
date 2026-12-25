@@ -13,7 +13,7 @@ import (
 )
 
 const countLinks = `-- name: CountLinks :one
-SELECT COUNT(*) FROM links l
+SELECT count(*) FROM links l
 WHERE l.user_id = $1
   AND ($2::uuid IS NULL OR l.collection_id = $2)
   AND (
@@ -25,7 +25,7 @@ WHERE l.user_id = $1
       SELECT link_id FROM link_tags
       WHERE tag_id = ANY($4)
       GROUP BY link_id
-      HAVING COUNT(DISTINCT tag_id) = cardinality($4)
+      HAVING count(DISTINCT tag_id) = cardinality($4)
   ))
   AND ($5::bool IS NULL OR l.favourite = $5)
   AND ($6::bool IS NULL OR l.for_later = $6)
@@ -131,7 +131,7 @@ func (q *Queries) DeleteLink(ctx context.Context, arg DeleteLinkParams) (Link, e
 const getLink = `-- name: GetLink :one
 SELECT l.id, l.user_id, l.title, l.url, l.description, l.collection_id, l.favourite, l.for_later, l.created_at, l.updated_at, c.name AS collection_name
 FROM links l
-    LEFT JOIN collections c ON l.collection_id = c.id
+LEFT JOIN collections c ON l.collection_id = c.id
 WHERE l.id = $1 AND l.user_id = $2
 LIMIT 1
 `
@@ -187,14 +187,14 @@ WITH input AS (
         i.created_at,
         i.tags
     FROM ROWS FROM (
-        unnest($1::text []),
-        unnest($2::text []),
-        unnest($3::text []),
-        unnest($4::text []),
-        unnest($5::bool []),
-        unnest($6::bool []),
-        unnest($7::timestamptz []),
-        unnest($8::text [])
+        unnest($1::text[]),
+        unnest($2::text[]),
+        unnest($3::text[]),
+        unnest($4::text[]),
+        unnest($5::bool[]),
+        unnest($6::bool[]),
+        unnest($7::timestamptz[]),
+        unnest($8::text[])
     ) AS i (title, description, url, collection_id, favourite, for_later, created_at, tags)
 ), inserted_links AS (
     INSERT INTO links (
@@ -207,8 +207,8 @@ WITH input AS (
 INSERT INTO link_tags (link_id, tag_id)
 SELECT input.id, tags.id
 FROM input
-    CROSS JOIN LATERAL unnest(string_to_array(input.tags, ',')) AS tag_name
-    JOIN tags ON tags.user_id = $9 AND tags.name = tag_name
+CROSS JOIN LATERAL unnest(string_to_array(input.tags, ',')) AS tag_name
+JOIN tags ON tags.user_id = $9 AND tags.name = tag_name
 `
 
 type ImportLinksParams struct {
@@ -241,7 +241,7 @@ func (q *Queries) ImportLinks(ctx context.Context, arg ImportLinksParams) error 
 const listLinks = `-- name: ListLinks :many
 SELECT l.id, l.user_id, l.title, l.url, l.description, l.collection_id, l.favourite, l.for_later, l.created_at, l.updated_at, c.name AS collection_name
 FROM links l
-    LEFT JOIN collections c ON l.collection_id = c.id
+LEFT JOIN collections c ON l.collection_id = c.id
 WHERE l.user_id = $1
   AND ($2::uuid IS NULL OR l.collection_id = $2)
   AND (
@@ -253,7 +253,7 @@ WHERE l.user_id = $1
       SELECT link_id FROM link_tags
       WHERE tag_id = ANY($4)
       GROUP BY link_id
-      HAVING COUNT(DISTINCT tag_id) = cardinality($4)
+      HAVING count(DISTINCT tag_id) = cardinality($4)
   ))
   AND ($5::bool IS NULL OR l.favourite = $5)
   AND ($6::bool IS NULL OR l.for_later = $6)

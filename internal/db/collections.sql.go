@@ -342,9 +342,9 @@ func (q *Queries) GetPublicCollection(ctx context.Context, arg GetPublicCollecti
 }
 
 const listCollections = `-- name: ListCollections :many
-SELECT c.id, c.user_id, c.name, c.slug, c.description, c.public, c.created_at, c.updated_at, c.password, COUNT(l.id) AS link_count
+SELECT c.id, c.user_id, c.name, c.slug, c.description, c.public, c.created_at, c.updated_at, c.password, count(l.id) AS link_count
 FROM collections c
-    LEFT JOIN links l ON l.collection_id = c.id
+LEFT JOIN links l ON l.collection_id = c.id
 WHERE c.user_id = $1
 GROUP BY c.id
 ORDER BY c.name

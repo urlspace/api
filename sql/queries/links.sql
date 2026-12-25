@@ -1,14 +1,14 @@
 -- name: GetLink :one
 SELECT l.*, c.name AS collection_name
 FROM links l
-    LEFT JOIN collections c ON l.collection_id = c.id
+LEFT JOIN collections c ON l.collection_id = c.id
 WHERE l.id = $1 AND l.user_id = $2
 LIMIT 1;
 
 -- name: ListLinks :many
 SELECT l.*, c.name AS collection_name
 FROM links l
-    LEFT JOIN collections c ON l.collection_id = c.id
+LEFT JOIN collections c ON l.collection_id = c.id
 WHERE l.user_id = sqlc.arg('user_id')
   AND (sqlc.narg('collection_id')::uuid IS NULL OR l.collection_id = sqlc.narg('collection_id'))
   AND (
@@ -20,7 +20,7 @@ WHERE l.user_id = sqlc.arg('user_id')
       SELECT link_id FROM link_tags
       WHERE tag_id = ANY(sqlc.arg('tag_ids'))
       GROUP BY link_id
-      HAVING COUNT(DISTINCT tag_id) = cardinality(sqlc.arg('tag_ids'))
+      HAVING count(DISTINCT tag_id) = cardinality(sqlc.arg('tag_ids'))
   ))
   AND (sqlc.narg('favourite')::bool IS NULL OR l.favourite = sqlc.narg('favourite'))
   AND (sqlc.narg('for_later')::bool IS NULL OR l.for_later = sqlc.narg('for_later'))
@@ -28,7 +28,7 @@ ORDER BY l.created_at DESC, l.id DESC
 LIMIT sqlc.arg('limit') OFFSET sqlc.arg('offset');
 
 -- name: CountLinks :one
-SELECT COUNT(*) FROM links l
+SELECT count(*) FROM links l
 WHERE l.user_id = sqlc.arg('user_id')
   AND (sqlc.narg('collection_id')::uuid IS NULL OR l.collection_id = sqlc.narg('collection_id'))
   AND (
@@ -40,7 +40,7 @@ WHERE l.user_id = sqlc.arg('user_id')
       SELECT link_id FROM link_tags
       WHERE tag_id = ANY(sqlc.arg('tag_ids'))
       GROUP BY link_id
-      HAVING COUNT(DISTINCT tag_id) = cardinality(sqlc.arg('tag_ids'))
+      HAVING count(DISTINCT tag_id) = cardinality(sqlc.arg('tag_ids'))
   ))
   AND (sqlc.narg('favourite')::bool IS NULL OR l.favourite = sqlc.narg('favourite'))
   AND (sqlc.narg('for_later')::bool IS NULL OR l.for_later = sqlc.narg('for_later'));
@@ -83,14 +83,14 @@ WITH input AS (
         i.created_at,
         i.tags
     FROM ROWS FROM (
-        unnest(sqlc.arg('titles')::text []),
-        unnest(sqlc.arg('descriptions')::text []),
-        unnest(sqlc.arg('urls')::text []),
-        unnest(sqlc.arg('collection_ids')::text []),
-        unnest(sqlc.arg('favourites')::bool []),
-        unnest(sqlc.arg('for_laters')::bool []),
-        unnest(sqlc.arg('created_ats')::timestamptz []),
-        unnest(sqlc.arg('tags')::text [])
+        unnest(sqlc.arg('titles')::text[]),
+        unnest(sqlc.arg('descriptions')::text[]),
+        unnest(sqlc.arg('urls')::text[]),
+        unnest(sqlc.arg('collection_ids')::text[]),
+        unnest(sqlc.arg('favourites')::bool[]),
+        unnest(sqlc.arg('for_laters')::bool[]),
+        unnest(sqlc.arg('created_ats')::timestamptz[]),
+        unnest(sqlc.arg('tags')::text[])
     ) AS i (title, description, url, collection_id, favourite, for_later, created_at, tags)
 ), inserted_links AS (
     INSERT INTO links (
@@ -103,5 +103,5 @@ WITH input AS (
 INSERT INTO link_tags (link_id, tag_id)
 SELECT input.id, tags.id
 FROM input
-    CROSS JOIN LATERAL unnest(string_to_array(input.tags, ',')) AS tag_name
-    JOIN tags ON tags.user_id = sqlc.arg('user_id') AND tags.name = tag_name;
+CROSS JOIN LATERAL unnest(string_to_array(input.tags, ',')) AS tag_name
+JOIN tags ON tags.user_id = sqlc.arg('user_id') AND tags.name = tag_name;

@@ -26,7 +26,7 @@ func (q *Queries) CountTags(ctx context.Context, userID uuid.UUID) (int64, error
 
 const createLinkTags = `-- name: CreateLinkTags :exec
 INSERT INTO link_tags (link_id, tag_id)
-SELECT $1, unnest($2::uuid [])
+SELECT $1, unnest($2::uuid[])
 `
 
 type CreateLinkTagsParams struct {
@@ -65,7 +65,7 @@ func (q *Queries) CreateTag(ctx context.Context, arg CreateTagParams) (Tag, erro
 
 const createTags = `-- name: CreateTags :execrows
 INSERT INTO tags (user_id, name)
-SELECT $1, unnest($2::text [])
+SELECT $1, unnest($2::text[])
 ON CONFLICT (user_id, name) DO NOTHING
 `
 
@@ -171,7 +171,7 @@ func (q *Queries) GetTag(ctx context.Context, arg GetTagParams) (Tag, error) {
 
 const getTagsByNames = `-- name: GetTagsByNames :many
 SELECT id, user_id, name, created_at, updated_at FROM tags
-WHERE user_id = $1 AND name = ANY($2::text [])
+WHERE user_id = $1 AND name = ANY($2::text[])
 `
 
 type GetTagsByNamesParams struct {
@@ -208,7 +208,7 @@ func (q *Queries) GetTagsByNames(ctx context.Context, arg GetTagsByNamesParams) 
 const getTagsForLink = `-- name: GetTagsForLink :many
 SELECT t.id, t.user_id, t.name, t.created_at, t.updated_at
 FROM tags t
-    JOIN link_tags lt ON t.id = lt.tag_id
+JOIN link_tags lt ON t.id = lt.tag_id
 WHERE lt.link_id = $1
 `
 
@@ -241,8 +241,8 @@ func (q *Queries) GetTagsForLink(ctx context.Context, linkID uuid.UUID) ([]Tag, 
 const getTagsForLinks = `-- name: GetTagsForLinks :many
 SELECT lt.link_id, t.id, t.user_id, t.name, t.created_at, t.updated_at
 FROM link_tags lt
-    JOIN tags t ON t.id = lt.tag_id
-WHERE lt.link_id = ANY($1::uuid [])
+JOIN tags t ON t.id = lt.tag_id
+WHERE lt.link_id = ANY($1::uuid[])
 `
 
 type GetTagsForLinksRow struct {
@@ -282,9 +282,9 @@ func (q *Queries) GetTagsForLinks(ctx context.Context, linkIds []uuid.UUID) ([]G
 }
 
 const listTags = `-- name: ListTags :many
-SELECT t.id, t.user_id, t.name, t.created_at, t.updated_at, COUNT(lt.link_id) AS link_count
+SELECT t.id, t.user_id, t.name, t.created_at, t.updated_at, count(lt.link_id) AS link_count
 FROM tags t
-    LEFT JOIN link_tags lt ON t.id = lt.tag_id
+LEFT JOIN link_tags lt ON t.id = lt.tag_id
 WHERE t.user_id = $1
 GROUP BY t.id
 ORDER BY t.name

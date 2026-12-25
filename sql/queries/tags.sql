@@ -18,7 +18,7 @@ RETURNING *;
 
 -- name: CreateTags :execrows
 INSERT INTO tags (user_id, name)
-SELECT $1, unnest(sqlc.arg('names')::text [])
+SELECT sqlc.arg('user_id'), unnest(sqlc.arg('names')::text [])
 ON CONFLICT (user_id, name) DO NOTHING;
 
 -- name: CountTags :one
@@ -27,7 +27,7 @@ WHERE user_id = $1;
 
 -- name: GetTagsByNames :many
 SELECT * FROM tags
-WHERE user_id = $1 AND name = ANY(sqlc.arg('names')::text []);
+WHERE user_id = sqlc.arg('user_id') AND name = ANY(sqlc.arg('names')::text []);
 
 -- name: UpdateTag :one
 UPDATE tags
@@ -68,4 +68,4 @@ WHERE link_id = $1;
 
 -- name: CreateLinkTags :exec
 INSERT INTO link_tags (link_id, tag_id)
-SELECT $1, unnest(sqlc.arg('tag_ids')::uuid []);
+SELECT sqlc.arg('link_id'), unnest(sqlc.arg('tag_ids')::uuid []);

@@ -3,7 +3,7 @@ WITH source AS (
     SELECT c.*
     FROM collections c
     JOIN users u ON u.id = c.user_id
-    WHERE c.id = sqlc.arg(source_id)
+    WHERE c.id = sqlc.arg('source_id')
         AND c.public = TRUE
         AND (u.is_unlimited = TRUE OR u.is_admin = TRUE)
 ), cloned AS (
@@ -11,14 +11,14 @@ WITH source AS (
     -- A name the user already has fails the insert. Clones are private, so
     -- they get a random slug like any other private collection.
     INSERT INTO collections (user_id, name, slug, description, public)
-    SELECT sqlc.arg(user_id),
-        sqlc.arg(name)::text,
+    SELECT sqlc.arg('user_id'),
+        sqlc.arg('name')::text,
         gen_random_uuid()::text,
         s.description,
         FALSE
     FROM source s
-    WHERE s.user_id <> sqlc.arg(user_id)
-        AND (s.password IS NULL OR s.password = sqlc.narg(password)::text)
+    WHERE s.user_id <> sqlc.arg('user_id')
+        AND (s.password IS NULL OR s.password = sqlc.narg('password')::text)
     RETURNING *
 ), cloned_links AS (
     INSERT INTO links (
@@ -36,7 +36,7 @@ FROM cloned
 UNION ALL
 SELECT id, user_id, name, slug, description, public, created_at, updated_at, FALSE AS cloned
 FROM source
-WHERE user_id = sqlc.arg(user_id);
+WHERE user_id = sqlc.arg('user_id');
 
 -- name: CountCollections :one
 SELECT count(*) FROM collections
@@ -44,14 +44,14 @@ WHERE user_id = $1;
 
 -- name: GetCloneCounts :one
 SELECT
-    (SELECT count(*) FROM collections WHERE collections.user_id = sqlc.arg(user_id)) AS collections_count,
-    (SELECT count(*) FROM links WHERE links.user_id = sqlc.arg(user_id)) AS links_count,
+    (SELECT count(*) FROM collections WHERE collections.user_id = sqlc.arg('user_id')) AS collections_count,
+    (SELECT count(*) FROM links WHERE links.user_id = sqlc.arg('user_id')) AS links_count,
     (
         SELECT count(*)
         FROM collections c
         JOIN users u ON u.id = c.user_id
         JOIN links l ON l.collection_id = c.id AND l.user_id = c.user_id
-        WHERE c.id = sqlc.arg(source_id)
+        WHERE c.id = sqlc.arg('source_id')
             AND c.public = TRUE
             AND (u.is_unlimited = TRUE OR u.is_admin = TRUE)
     ) AS source_links_count;
@@ -105,8 +105,8 @@ SELECT c.id, c.name, c.slug, c.description, c.password, c.created_at, c.updated_
 FROM collections c
 JOIN users u ON u.id = c.user_id
 LEFT JOIN links l ON l.collection_id = c.id AND l.user_id = c.user_id
-WHERE u.username = sqlc.arg(username)
-    AND c.slug = sqlc.arg(slug)
+WHERE u.username = sqlc.arg('username')
+    AND c.slug = sqlc.arg('slug')
     AND c.public = TRUE
     AND (u.is_unlimited = TRUE OR u.is_admin = TRUE)
 ORDER BY l.created_at DESC, l.id DESC;

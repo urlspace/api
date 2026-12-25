@@ -170,7 +170,7 @@ RETURNING *;
 -- name: DeleteUnverifiedUsers :execrows
 DELETE FROM users
 WHERE email_verified = FALSE
-    AND email_verification_token_expires_at < sqlc.arg(expired_before)::timestamptz;
+    AND email_verification_token_expires_at < sqlc.arg('expired_before')::timestamptz;
 
 -- name: ClearExpiredEmailChanges :execrows
 UPDATE users

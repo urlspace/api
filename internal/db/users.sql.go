@@ -250,10 +250,7 @@ func (q *Queries) GetPublicUser(ctx context.Context, username string) ([]GetPubl
 
 const getUserByEmail = `-- name: GetUserByEmail :one
 SELECT id, username, display_name, email, email_verified, email_verification_token_hash, email_verification_token_expires_at, email_new, email_new_code_hash, email_new_code_hash_expires_at, password, password_reset_token_hash, password_reset_token_expires_at, is_admin, is_unlimited, is_blocked, created_at, updated_at FROM users
-WHERE
-    email
-    =
-    $1
+WHERE email = $1
 LIMIT 1
 `
 
@@ -285,10 +282,7 @@ func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error
 
 const getUserByEmailVerificationTokenHash = `-- name: GetUserByEmailVerificationTokenHash :one
 SELECT id, username, display_name, email, email_verified, email_verification_token_hash, email_verification_token_expires_at, email_new, email_new_code_hash, email_new_code_hash_expires_at, password, password_reset_token_hash, password_reset_token_expires_at, is_admin, is_unlimited, is_blocked, created_at, updated_at FROM users
-WHERE
-    email_verification_token_hash
-    =
-    $1
+WHERE email_verification_token_hash = $1
 LIMIT 1
 `
 
@@ -320,10 +314,7 @@ func (q *Queries) GetUserByEmailVerificationTokenHash(ctx context.Context, email
 
 const getUserByID = `-- name: GetUserByID :one
 SELECT id, username, display_name, email, email_verified, email_verification_token_hash, email_verification_token_expires_at, email_new, email_new_code_hash, email_new_code_hash_expires_at, password, password_reset_token_hash, password_reset_token_expires_at, is_admin, is_unlimited, is_blocked, created_at, updated_at FROM users
-WHERE
-    id
-    =
-    $1
+WHERE id = $1
 LIMIT 1
 `
 

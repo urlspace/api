@@ -115,7 +115,7 @@ Cookie is checked first. On success, user ID is stored in request context via `c
 | -------------------------------- | ------------------------------ |
 | `github.com/jackc/pgx/v5`        | PostgreSQL driver              |
 | `github.com/google/uuid`         | UUID types                     |
-| `github.com/resend/resend-go/v3` | Transactional email via Resend |
+| `github.com/resend/resend-go/v4` | Transactional email via Resend |
 | `golang.org/x/crypto`            | Password hashing (argon2id)    |
 | `go.opentelemetry.io/otel`       | OpenTelemetry tracing          |
 

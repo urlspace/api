@@ -10,7 +10,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/resend/resend-go/v3"
+	"github.com/resend/resend-go/v4"
 	"github.com/urlspace/api/internal/collection"
 	"github.com/urlspace/api/internal/config"
 	"github.com/urlspace/api/internal/db"

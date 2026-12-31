@@ -3,6 +3,9 @@ env_files = [".env"]
 [build]
   cmd = "go build -o ./tmp/main ./cmd/api"
   entrypoint = ["./tmp/main"]
+  include_ext = ["go", "html", "txt"]
+  send_interrupt = true
+  kill_delay = "5s"
 
 [log]
   silent = true
